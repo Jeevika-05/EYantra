@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Scheme Recommendation System</title>
+    <style>
+        :root {
+            --color-primary: #2e7d32;
+            --color-secondary: #558b2f;
+            --color-accent: #ff6f00;
+            --color-bg: #f1f8f4;
+            --color-card: #ffffff;
+            --color-text: #1b5e20;
+            --color-text-light: #4a4a4a;
+            --color-border: #c8e6c9;
+            --color-success: #4caf50;
+            --color-warning: #ff9800;
+            --color-info: #2196f3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--color-card);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            color: var(--color-primary);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 3px solid var(--color-primary);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--color-text);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(46, 125, 50, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(46, 125, 50, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .summary-card h3 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .summary-card p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .scheme-card {
+            background: white;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scheme-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-color: var(--color-primary);
+        }
+
+        .scheme-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .scheme-title {
+            font-size: 1.3rem;
+            color: var(--color-primary);
+            font-weight: 700;
+            flex: 1;
+        }
+
+        .match-badge {
+            background: var(--color-success);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+
+        .priority-high {
+            background: var(--color-success);
+        }
+
+        .priority-medium {
+            background: var(--color-info);
+        }
+
+        .priority-low {
+            background: var(--color-warning);
+        }
+
+        .scheme-benefit {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid var(--color-accent);
+        }
+
+        .scheme-benefit strong {
+            color: var(--color-accent);
+            font-size: 1.2rem;
+        }
+
+        .scheme-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            color: var(--color-text-light);
+        }
+
+        .detail-item strong {
+            color: var(--color-text);
+        }
+
+        .scheme-description {
+            color: var(--color-text-light);
+            line-height: 1.6;
+            margin: 15px 0;
+        }
+
+        .documents-needed {
+            margin-top: 15px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 8px;
+        }
+
+        .documents-needed h4 {
+            color: var(--color-info);
+            margin-bottom: 10px;
+        }
+
+        .document-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .document-tag {
+            background: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            color: var(--color-info);
+            border: 1px solid var(--color-info);
+        }
+
+        .apply-button {
+            background: var(--color-accent);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            width: auto;
+            transition: all 0.3s;
+        }
+
+        .apply-button:hover {
+            background: #e65100;
+            transform: scale(1.05);
+        }
+
+        .no-schemes {
+            text-align: center;
+            padding: 40px;
+            color: var(--color-text-light);
+        }
+
+        .no-schemes h3 {
+            color: var(--color-text);
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .scheme-details {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .icon {
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌾 Farmer Scheme Recommendation System</h1>
+            <p>Automatic scheme suggestions based on your eligibility criteria</p>
+        </header>
+
+        <div class="main-content">
+            <div class="card">
+                <h2>Farmer Profile</h2>
+                <form id="farmerForm">
+                    <div class="form-group">
+                        <label for="farmerName">Farmer Name</label>
+                        <input type="text" id="farmerName" value="Rajesh Kumar" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" value="45" min="18" max="100" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="state">State</label>
+                        <select id="state" required>
+                            <option value="">Select State</option>
+                            <option value="Uttar Pradesh">Uttar Pradesh</option>
+                            <option value="Maharashtra">Maharashtra</option>
+                            <option value="Punjab">Punjab</option>
+                            <option value="Haryana">Haryana</option>
+                            <option value="Karnataka" selected>Karnataka</option>
+                            <option value="Tamil Nadu">Tamil Nadu</option>
+                            <option value="Madhya Pradesh">Madhya Pradesh</option>
+                            <option value="Rajasthan">Rajasthan</option>
+                            <option value="West Bengal">West Bengal</option>
+                            <option value="Gujarat">Gujarat</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="landholding">Landholding (in hectares)</label>
+                        <input type="number" id="landholding" value="1.5" step="0.1" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" required>
+                            <option value="General">General</option>
+                            <option value="SC">SC</option>
+                            <option value="ST" selected>ST</option>
+                            <option value="OBC">OBC</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="income">Annual Income (₹)</label>
+                        <input type="number" id="income" value="120000" step="1000" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="crops">Crops Cultivated</label>
+                        <select id="crops" multiple size="4">
+                            <option value="Rice" selected>Rice</option>
+                            <option value="Wheat">Wheat</option>
+                            <option value="Cotton" selected>Cotton</option>
+                            <option value="Sugarcane">Sugarcane</option>
+                            <option value="Pulses">Pulses</option>
+                            <option value="Vegetables">Vegetables</option>
+                        </select>
+                        <small style="color: #666;">Hold Ctrl to select multiple</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Additional Information</label>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="hasAadhaar" checked>
+                            <label for="hasAadhaar" style="margin: 0;">Has Aadhaar Card</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="hasBankAccount" checked>
+                            <label for="hasBankAccount" style="margin: 0;">Has Bank Account</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="isFPOMember">
+                            <label for="isFPOMember" style="margin: 0;">FPO Member</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="hasIrrigation" checked>
+                            <label for="hasIrrigation" style="margin: 0;">Irrigation Available</label>
+                        </div>
+                    </div>
+
+                    <button type="submit">🔍 Find Eligible Schemes</button>
+                </form>
+
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid var(--color-border);">
+                    <h3 style="color: var(--color-primary); margin-bottom: 15px; font-size: 1.1rem;">📝 Test Profiles</h3>
+                    <p style="font-size: 0.9rem; color: var(--color-text-light); margin-bottom: 15px;">Click to load different farmer scenarios:</p>
+                    
+                    <div style="display: grid; gap: 10px;">
+                        <button type="button" onclick="loadTestProfile(1)" style="background: linear-gradient(135deg, #2e7d32 0%, #558b2f 100%); color: white; padding: 10px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; text-align: left;">
+                            👨‍🌾 Profile 1: Small Farmer (ST, 1.5 ha)
+                        </button>
+                        <button type="button" onclick="loadTestProfile(2)" style="background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%); color: white; padding: 10px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; text-align: left;">
+                            👩‍🌾 Profile 2: Young Farmer (35 yrs, Pension Eligible)
+                        </button>
+                        <button type="button" onclick="loadTestProfile(3)" style="background: linear-gradient(135deg, #f57c00 0%, #ef6c00 100%); color: white; padding: 10px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; text-align: left;">
+                            👨‍🌾 Profile 3: Large Farmer (5 ha, Limited Schemes)
+                        </button>
+                        <button type="button" onclick="loadTestProfile(4)" style="background: linear-gradient(135deg, #7b1fa2 0%, #6a1b9a 100%); color: white; padding: 10px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; text-align: left;">
+                            👩‍🌾 Profile 4: FPO Member (SC, Organic Eligible)
+                        </button>
+                        <button type="button" onclick="loadTestProfile(5)" style="background: linear-gradient(135deg, #c62828 0%, #b71c1c 100%); color: white; padding: 10px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; text-align: left;">
+                            👨‍🌾 Profile 5: Senior Farmer (62 yrs, No Pension)
+                        </button>
+                        <button type="button" onclick="loadTestProfile(6)" style="background: linear-gradient(135deg, #00838f 0%, #006064 100%); color: white; padding: 10px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; text-align: left;">
+                            👨‍🌾 Profile 6: Maharashtra (Free Electricity Scheme)
+                        </button>
+                        <button type="button" onclick="loadTestProfile(7)" style="background: linear-gradient(135deg, #558b2f 0%, #33691e 100%); color: white; padding: 10px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; text-align: left;">
+                            👨‍🌾 Profile 7: West Bengal (State Krishak Bandhu)
+                        </button>
+                        <button type="button" onclick="loadTestProfile(8)" style="background: linear-gradient(135deg, #f57f17 0%, #f9a825 100%); color: white; padding: 10px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; text-align: left;">
+                            👩‍🌾 Profile 8: Punjab Rice (Water Saving Scheme)
+                        </button>
+                    </div>
+
+                    <div style="margin-top: 15px; padding: 12px; background: #fff3e0; border-radius: 6px; font-size: 0.85rem; color: #e65100;">
+                        <strong>💡 Tip:</strong> Each profile will show different schemes based on age, landholding, category, crops, and other factors. Compare the results!
+                    </div>
+                </div>
+            </div>
+
+            <div class="card results-section" id="resultsSection">
+                <h2>Recommended Schemes</h2>
+                
+                <div class="summary-cards" id="summaryCards">
+                    <div class="summary-card">
+                        <h3 id="eligibleCount">0</h3>
+                        <p>Eligible Schemes</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3 id="totalBenefit">₹0</h3>
+                        <p>Total Potential Benefit</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3 id="highPriority">0</h3>
+                        <p>High Priority</p>
+                    </div>
+                </div>
+
+                <div id="schemesList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Static Database of Farmer Schemes
+        const SCHEMES_DATABASE = [
+            {
+                id: "PM-KISAN",
+                name: "PM-KISAN Samman Nidhi Yojana",
+                description: "Direct income support of ₹6,000 per year to all landholding farmer families, payable in three equal installments of ₹2,000 each.",
+                benefit_amount: 6000,
+                benefit_frequency: "Yearly (3 installments)",
+                eligibility: {
+                    max_landholding: 100,
+                    min_age: 18,
+                    requires_aadhaar: true,
+                    requires_bank_account: true,
+                    excluded_categories: ["government_employee", "institutional_landholder"],
+                    states: "all"
+                },
+                documents: ["Aadhaar Card", "Bank Account Details", "Land Records"],
+                application_url: "https://pmkisan.gov.in",
+                priority: "high",
+                category_preference: "all"
+            },
+            {
+                id: "PMFBY",
+                name: "Pradhan Mantri Fasal Bima Yojana",
+                description: "Comprehensive crop insurance covering yield losses due to natural calamities, pests, and diseases. Farmers pay only 2% premium for Kharif and 1.5% for Rabi crops.",
+                benefit_amount: "Varies based on crop and loss",
+                benefit_frequency: "Season-wise",
+                eligibility: {
+                    crops: ["Rice", "Wheat", "Cotton", "Pulses", "Oilseeds", "Sugarcane"],
+                    requires_aadhaar: true,
+                    states: "all"
+                },
+                documents: ["Aadhaar Card", "Land Records", "Sowing Certificate", "Bank Account"],
+                application_url: "https://pmfby.gov.in",
+                priority: "high",
+                category_preference: "all"
+            },
+            {
+                id: "KCC",
+                name: "Kisan Credit Card Scheme",
+                description: "Provides farmers with timely credit for cultivation needs, post-harvest expenses, and allied activities. Interest subvention of 2% for timely repayment, effective rate as low as 4%.",
+                benefit_amount: "Credit upto ₹3 lakh",
+                benefit_frequency: "As needed",
+                eligibility: {
+                    min_age: 18,
+                    max_age: 75,
+                    requires_aadhaar: true,
+                    requires_bank_account: true,
+                    states: "all"
+                },
+                documents: ["Aadhaar Card", "Land Records", "Bank Account", "Income Proof"],
+                application_url: "https://www.india.gov.in",
+                priority: "high",
+                category_preference: "all"
+            },
+            {
+                id: "PM-KMY",
+                name: "PM Kisan Maandhan Yojana",
+                description: "Old age pension scheme for small and marginal farmers. Guaranteed pension of ₹3,000 per month after reaching age 60.",
+                benefit_amount: 36000,
+                benefit_frequency: "Yearly (monthly ₹3,000 after 60)",
+                eligibility: {
+                    min_age: 18,
+                    max_age: 40,
+                    max_landholding: 2,
+                    requires_aadhaar: true,
+                    requires_bank_account: true,
+                    states: "all"
+                },
+                documents: ["Aadhaar Card", "Bank Account", "Land Records"],
+                application_url: "https://maandhan.in",
+                priority: "medium",
+                category_preference: "all"
+            },
+            {
+                id: "PMKUSUM",
+                name: "PM-KUSUM Solar Pump Scheme",
+                description: "Financial support for installation of solar pumps. Farmers get 60% subsidy from Central & State govt and 30% loan from banks, paying only 10% upfront.",
+                benefit_amount: "60-90% subsidy",
+                benefit_frequency: "One-time",
+                eligibility: {
+                    has_irrigation: true,
+                    requires_bank_account: true,
+                    states: "all"
+                },
+                documents: ["Aadhaar Card", "Land Records", "Bank Account", "Electricity Bill"],
+                application_url: "https://mnre.gov.in",
+                priority: "medium",
+                category_preference: "all"
+            },
+            {
+                id: "SMAM",
+                name: "Sub-Mission on Agricultural Mechanization",
+                description: "Subsidies for purchasing farm machinery and equipment. SC/ST/Women farmers get 50% subsidy, others get 40% subsidy.",
+                benefit_amount: "40-50% subsidy on equipment",
+                benefit_frequency: "One-time",
+                eligibility: {
+                    requires_aadhaar: true,
+                    requires_bank_account: true,
+                    states: "all"
+                },
+                documents: ["Aadhaar Card", "Bank Account", "Land Records", "Caste Certificate (if applicable)"],
+                application_url: "https://agrimachinery.nic.in",
+                priority: "medium",
+                category_preference: ["SC", "ST"]
+            },
+            {
+                id: "PKVY",
+                name: "Paramparagat Krishi Vikas Yojana",
+                description: "Promotes organic farming through cluster approach. Provides ₹50,000 per hectare over 3 years for organic inputs, certification, and value addition.",
+                benefit_amount: 50000,
+                benefit_frequency: "Per hectare over 3 years",
+                eligibility: {
+                    min_landholding: 0.5,
+                    requires_bank_account: true,
+                    states: "all"
+                },
+                documents: ["Aadhaar Card", "Bank Account", "Land Records", "Group Formation Certificate"],
+                application_url: "https://pgsindia-ncof.gov.in",
+                priority: "medium",
+                category_preference: "all"
+            },
+            {
+                id: "NFSM",
+                name: "National Food Security Mission",
+                description: "Provides assistance for seeds, fertilizers, and farm implements to increase production of rice, wheat, pulses, and coarse cereals.",
+                benefit_amount: "Varies by component",
+                benefit_frequency: "Season-wise",
+                eligibility: {
+                    crops: ["Rice", "Wheat", "Pulses"],
+                    states: "all"
+                },
+                documents: ["Aadhaar Card", "Bank Account", "Land Records"],
+                application_url: "State Agriculture Department",
+                priority: "medium",
+                category_preference: "all"
+            },
+            {
+                id: "FPO-SCHEME",
+                name: "Formation & Promotion of FPOs",
+                description: "Financial assistance of ₹18 lakh per FPO for 3 years to support farmer producer organizations in business development, marketing, and infrastructure.",
+                benefit_amount: 1800000,
+                benefit_frequency: "Over 3 years",
+                eligibility: {
+                    is_fpo_member: true,
+                    states: "all"
+                },
+                documents: ["FPO Registration Certificate", "Business Plan", "Bank Account"],
+                application_url: "https://www.nabard.org",
+                priority: "low",
+                category_preference: "all"
+            },
+            {
+                id: "SOIL-HEALTH",
+                name: "Soil Health Card Scheme",
+                description: "Free soil testing and health card to help farmers apply appropriate nutrients and improve soil health. Advisories provided in local language.",
+                benefit_amount: "Free service",
+                benefit_frequency: "Once per 3 years",
+                eligibility: {
+                    states: "all"
+                },
+                documents: ["Aadhaar Card", "Land Records"],
+                application_url: "https://soilhealth.dac.gov.in",
+                priority: "medium",
+                category_preference: "all"
+            },
+            {
+                id: "KA-RAITHA-SAMPARKA",
+                name: "Karnataka Raitha Samparka (State Scheme)",
+                description: "Karnataka state scheme providing financial assistance to farmers for crop cultivation. Eligible farmers receive ₹4,000 per acre per season for Kharif and Rabi crops.",
+                benefit_amount: 8000,
+                benefit_frequency: "Per acre per year (2 seasons)",
+                eligibility: {
+                    states: ["Karnataka"],
+                    max_landholding: 10,
+                    requires_aadhaar: true,
+                    requires_bank_account: true
+                },
+                documents: ["Aadhaar Card", "Bank Account", "Land Records", "RTC (Record of Rights)"],
+                application_url: "https://raitamitra.karnataka.gov.in",
+                priority: "high",
+                category_preference: "all"
+            },
+            {
+                id: "UP-KISAN-KARJ-MAFI",
+                name: "UP Kisan Karj Rahat Yojana (State Scheme)",
+                description: "Uttar Pradesh scheme for waiving small and marginal farmers' loans up to ₹1 lakh. Provides debt relief to eligible farmers.",
+                benefit_amount: 100000,
+                benefit_frequency: "One-time",
+                eligibility: {
+                    states: ["Uttar Pradesh"],
+                    max_landholding: 2,
+                    max_income: 200000,
+                    requires_aadhaar: true
+                },
+                documents: ["Aadhaar Card", "Loan Documents", "Land Records", "Income Certificate"],
+                application_url: "https://upagripardarshi.gov.in",
+                priority: "high",
+                category_preference: "all"
+            },
+            {
+                id: "PB-PANI-BACHAO-PAISA-KAMAO",
+                name: "Punjab Pani Bachao Paisa Kamao (State Scheme)",
+                description: "Punjab incentive scheme for farmers adopting direct seeding of rice (DSR) to save water. Provides ₹1,500 per acre incentive.",
+                benefit_amount: 1500,
+                benefit_frequency: "Per acre per season",
+                eligibility: {
+                    states: ["Punjab"],
+                    crops: ["Rice"],
+                    requires_bank_account: true
+                },
+                documents: ["Aadhaar Card", "Bank Account", "Land Records", "DSR Adoption Certificate"],
+                application_url: "https://agripb.gov.in",
+                priority: "medium",
+                category_preference: "all"
+            },
+            {
+                id: "TN-FREE-MILCH-COW",
+                name: "Tamil Nadu Free Milch Cow Scheme (State Scheme)",
+                description: "Tamil Nadu provides free milch cows/buffaloes to landless agricultural laborers and small/marginal farmers to supplement income through dairy farming.",
+                benefit_amount: "Free cow/buffalo (worth ₹40,000)",
+                benefit_frequency: "One-time",
+                eligibility: {
+                    states: ["Tamil Nadu"],
+                    max_landholding: 2.5,
+                    category_preference: ["SC", "ST"],
+                    requires_aadhaar: true
+                },
+                documents: ["Aadhaar Card", "Land Records", "Caste Certificate", "Income Certificate"],
+                application_url: "https://tnlad.tn.gov.in",
+                priority: "medium",
+                category_preference: ["SC", "ST"]
+            },
+            {
+                id: "MH-BALIRAJA-FREE-ELECTRICITY",
+                name: "Maharashtra Baliraja Free Electricity (State Scheme)",
+                description: "Maharashtra provides free electricity to farmers for agricultural pump sets up to 7.5 HP capacity, significantly reducing farming costs.",
+                benefit_amount: "Free electricity (avg ₹20,000/year savings)",
+                benefit_frequency: "Yearly",
+                eligibility: {
+                    states: ["Maharashtra"],
+                    has_irrigation: true,
+                    requires_aadhaar: true
+                },
+                documents: ["Aadhaar Card", "Electricity Connection", "Land Records", "7/12 Extract"],
+                application_url: "https://mahadiscom.in",
+                priority: "high",
+                category_preference: "all"
+            },
+            {
+                id: "WB-KRISHAK-BANDHU",
+                name: "West Bengal Krishak Bandhu (State Scheme)",
+                description: "West Bengal provides financial assistance of ₹5,000 per acre per year (2 installments) to farmers for crop cultivation. Also includes ₹2 lakh life insurance.",
+                benefit_amount: 5000,
+                benefit_frequency: "Per acre per year",
+                eligibility: {
+                    states: ["West Bengal"],
+                    max_landholding: 10,
+                    requires_aadhaar: true,
+                    requires_bank_account: true
+                },
+                documents: ["Aadhaar Card", "Bank Account", "Land Records", "Voter ID"],
+                application_url: "https://krishakbandhu.net",
+                priority: "high",
+                category_preference: "all"
+            },
+            {
+                id: "RJ-MUKHYAMANTRI-KISAN-MITRA",
+                name: "Rajasthan Mukhyamantri Kisan Mitra Yojana (State Scheme)",
+                description: "Rajasthan scheme providing 60% subsidy on installation of standalone solar pumps and energy meter systems for agricultural use.",
+                benefit_amount: "60% subsidy on solar pump",
+                benefit_frequency: "One-time",
+                eligibility: {
+                    states: ["Rajasthan"],
+                    requires_aadhaar: true,
+                    requires_bank_account: true
+                },
+                documents: ["Aadhaar Card", "Bank Account", "Land Records", "Electricity Bill"],
+                application_url: "https://agriculture.rajasthan.gov.in",
+                priority: "medium",
+                category_preference: "all"
+            }
+        ];
+
+        // Form elements
+        const form = document.getElementById('farmerForm');
+        const resultsSection = document.getElementById('resultsSection');
+        const schemesList = document.getElementById('schemesList');
+
+        // Summary elements
+        const eligibleCount = document.getElementById('eligibleCount');
+        const totalBenefit = document.getElementById('totalBenefit');
+        const highPriority = document.getElementById('highPriority');
+
+        // Form submission handler
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get farmer profile
+            const farmerProfile = {
+                name: document.getElementById('farmerName').value,
+                age: parseInt(document.getElementById('age').value),
+                state: document.getElementById('state').value,
+                landholding: parseFloat(document.getElementById('landholding').value),
+                category: document.getElementById('category').value,
+                income: parseInt(document.getElementById('income').value),
+                crops: Array.from(document.getElementById('crops').selectedOptions).map(opt => opt.value),
+                has_aadhaar: document.getElementById('hasAadhaar').checked,
+                has_bank_account: document.getElementById('hasBankAccount').checked,
+                is_fpo_member: document.getElementById('isFPOMember').checked,
+                has_irrigation: document.getElementById('hasIrrigation').checked
+            };
+
+            // Find eligible schemes
+            const eligibleSchemes = findEligibleSchemes(farmerProfile);
+            
+            // Display results
+            displayResults(eligibleSchemes, farmerProfile);
+        });
+
+        function findEligibleSchemes(profile) {
+            const eligible = [];
+
+            SCHEMES_DATABASE.forEach(scheme => {
+                let isEligible = true;
+                let matchScore = 0;
+                let reasons = [];
+
+                // Check state eligibility for state-specific schemes
+                if (scheme.eligibility.states && scheme.eligibility.states !== "all") {
+                    if (Array.isArray(scheme.eligibility.states)) {
+                        if (!scheme.eligibility.states.includes(profile.state)) {
+                            isEligible = false;
+                        } else {
+                            matchScore += 25;
+                            reasons.push("Available in your state");
+                        }
+                    }
+                } else {
+                    matchScore += 5;
+                }
+
+                // Check age eligibility
+                if (scheme.eligibility.min_age && profile.age < scheme.eligibility.min_age) {
+                    isEligible = false;
+                } else if (scheme.eligibility.min_age) {
+                    matchScore += 10;
+                }
+
+                if (scheme.eligibility.max_age && profile.age > scheme.eligibility.max_age) {
+                    isEligible = false;
+                } else if (scheme.eligibility.max_age) {
+                    matchScore += 10;
+                }
+
+                // Check landholding
+                if (scheme.eligibility.max_landholding && profile.landholding > scheme.eligibility.max_landholding) {
+                    isEligible = false;
+                } else if (scheme.eligibility.max_landholding) {
+                    matchScore += 15;
+                }
+
+                if (scheme.eligibility.min_landholding && profile.landholding < scheme.eligibility.min_landholding) {
+                    isEligible = false;
+                }
+
+                // Check Aadhaar requirement
+                if (scheme.eligibility.requires_aadhaar && !profile.has_aadhaar) {
+                    isEligible = false;
+                }
+
+                // Check bank account requirement
+                if (scheme.eligibility.requires_bank_account && !profile.has_bank_account) {
+                    isEligible = false;
+                }
+
+                // Check FPO membership
+                if (scheme.eligibility.is_fpo_member && !profile.is_fpo_member) {
+                    isEligible = false;
+                } else if (scheme.eligibility.is_fpo_member && profile.is_fpo_member) {
+                    matchScore += 20;
+                }
+
+                // Check irrigation requirement
+                if (scheme.eligibility.has_irrigation && !profile.has_irrigation) {
+                    isEligible = false;
+                }
+
+                // Check crop eligibility
+                if (scheme.eligibility.crops) {
+                    const hasCropMatch = profile.crops.some(crop => 
+                        scheme.eligibility.crops.includes(crop)
+                    );
+                    if (hasCropMatch) {
+                        matchScore += 25;
+                        reasons.push("Matches your crops");
+                    } else {
+                        isEligible = false;
+                    }
+                }
+
+                // Category preference (bonus points, not exclusion)
+                if (scheme.category_preference !== "all") {
+                    if (Array.isArray(scheme.category_preference) && 
+                        scheme.category_preference.includes(profile.category)) {
+                        matchScore += 30;
+                        reasons.push("Special preference for your category");
+                    }
+                } else {
+                    matchScore += 10;
+                }
+
+                // Priority scoring
+                if (scheme.priority === "high") matchScore += 20;
+                else if (scheme.priority === "medium") matchScore += 10;
+
+                if (isEligible) {
+                    eligible.push({
+                        ...scheme,
+                        matchScore,
+                        reasons
+                    });
+                }
+            });
+
+            // Sort by match score
+            eligible.sort((a, b) => b.matchScore - a.matchScore);
+
+            return eligible;
+        }
+
+        function displayResults(schemes, profile) {
+            resultsSection.classList.add('active');
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+
+            // Update summary
+            eligibleCount.textContent = schemes.length;
+            
+            let totalBenefitAmount = 0;
+            let highPriorityCount = 0;
+
+            schemes.forEach(scheme => {
+                if (scheme.priority === 'high') highPriorityCount++;
+                if (typeof scheme.benefit_amount === 'number') {
+                    totalBenefitAmount += scheme.benefit_amount;
+                }
+            });
+
+            totalBenefit.textContent = '₹' + totalBenefitAmount.toLocaleString('en-IN');
+            highPriority.textContent = highPriorityCount;
+
+            // Display schemes
+            if (schemes.length === 0) {
+                schemesList.innerHTML = `
+                    <div class="no-schemes">
+                        <h3>No schemes found</h3>
+                        <p>Based on your profile, no schemes match currently. Please update your information or check back later.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            schemesList.innerHTML = schemes.map(scheme => `
+                <div class="scheme-card">
+                    <div class="scheme-header">
+                        <div class="scheme-title">${scheme.name}</div>
+                        <span class="match-badge priority-${scheme.priority}">
+                            ${scheme.matchScore}% Match
+                        </span>
+                    </div>
+
+                    <div class="scheme-description">
+                        ${scheme.description}
+                    </div>
+
+                    <div class="scheme-benefit">
+                        <strong>💰 Benefit: </strong>
+                        ${typeof scheme.benefit_amount === 'number' 
+                            ? '₹' + scheme.benefit_amount.toLocaleString('en-IN') 
+                            : scheme.benefit_amount}
+                        <br>
+                        <small>Frequency: ${scheme.benefit_frequency}</small>
+                    </div>
+
+                    <div class="scheme-details">
+                        <div class="detail-item">
+                            <span>📊</span>
+                            <span><strong>Priority:</strong> ${scheme.priority.toUpperCase()}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>🎯</span>
+                            <span><strong>Scheme ID:</strong> ${scheme.id}</span>
+                        </div>
+                    </div>
+
+                    ${scheme.reasons && scheme.reasons.length > 0 ? `
+                        <div class="detail-item" style="grid-column: 1/-1; color: var(--color-success);">
+                            <span>✅</span>
+                            <span>${scheme.reasons.join(', ')}</span>
+                        </div>
+                    ` : ''}
+
+                    <div class="documents-needed">
+                        <h4>📋 Documents Required:</h4>
+                        <div class="document-tags">
+                            ${scheme.documents.map(doc => 
+                                `<span class="document-tag">${doc}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+
+                    <button class="apply-button" onclick="applyScheme('${scheme.id}', '${scheme.application_url}')">
+                        Apply Now →
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function applyScheme(schemeId, url) {
+            alert(`Opening application portal for ${schemeId}...\n\nIn a real system, this would:\n1. Pre-fill your details\n2. Guide you through the application\n3. Track your application status\n\nURL: ${url}`);
+            // In production: window.open(url, '_blank');
+        }
+
+        // Auto-submit on page load for demo
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                form.dispatchEvent(new Event('submit'));
+            }, 500);
+        });
+
+        // Test Profiles - Click buttons to test different scenarios
+        function loadTestProfile(profileNumber) {
+            const profiles = {
+                1: { // Small farmer - Maximum schemes
+                    name: "Rajesh Kumar",
+                    age: 45,
+                    state: "Karnataka",
+                    landholding: 1.5,
+                    category: "ST",
+                    income: 120000,
+                    crops: ["Rice", "Cotton"],
+                    hasAadhaar: true,
+                    hasBankAccount: true,
+                    isFPOMember: false,
+                    hasIrrigation: true
+                },
+                2: { // Young farmer - Pension eligible
+                    name: "Priya Sharma",
+                    age: 35,
+                    state: "Punjab",
+                    landholding: 1.8,
+                    category: "General",
+                    income: 150000,
+                    crops: ["Wheat", "Rice"],
+                    hasAadhaar: true,
+                    hasBankAccount: true,
+                    isFPOMember: false,
+                    hasIrrigation: true
+                },
+                3: { // Large farmer - Limited schemes
+                    name: "Amit Patel",
+                    age: 55,
+                    state: "Gujarat",
+                    landholding: 5.0,
+                    category: "General",
+                    income: 400000,
+                    crops: ["Cotton", "Pulses"],
+                    hasAadhaar: true,
+                    hasBankAccount: true,
+                    isFPOMember: false,
+                    hasIrrigation: true
+                },
+                4: { // FPO member farmer
+                    name: "Lakshmi Devi",
+                    age: 50,
+                    state: "Tamil Nadu",
+                    landholding: 1.0,
+                    category: "SC",
+                    income: 90000,
+                    crops: ["Rice", "Vegetables"],
+                    hasAadhaar: true,
+                    hasBankAccount: true,
+                    isFPOMember: true,
+                    hasIrrigation: false
+                },
+                5: { // Old farmer - No pension scheme
+                    name: "Ramesh Singh",
+                    age: 62,
+                    state: "Uttar Pradesh",
+                    landholding: 0.8,
+                    category: "OBC",
+                    income: 80000,
+                    crops: ["Wheat", "Sugarcane"],
+                    hasAadhaar: true,
+                    hasBankAccount: true,
+                    isFPOMember: false,
+                    hasIrrigation: true
+                },
+                6: { // No irrigation - Limited schemes
+                    name: "Suresh Rao",
+                    age: 40,
+                    state: "Maharashtra",
+                    landholding: 2.0,
+                    category: "General",
+                    income: 110000,
+                    crops: ["Cotton", "Pulses"],
+                    hasAadhaar: true,
+                    hasBankAccount: true,
+                    isFPOMember: false,
+                    hasIrrigation: false
+                },
+                7: { // West Bengal farmer - State scheme eligible
+                    name: "Ranjit Das",
+                    age: 38,
+                    state: "West Bengal",
+                    landholding: 1.2,
+                    category: "General",
+                    income: 95000,
+                    crops: ["Rice", "Vegetables"],
+                    hasAadhaar: true,
+                    hasBankAccount: true,
+                    isFPOMember: false,
+                    hasIrrigation: true
+                },
+                8: { // Punjab rice farmer - Water saving scheme
+                    name: "Harpreet Kaur",
+                    age: 42,
+                    state: "Punjab",
+                    landholding: 3.0,
+                    category: "General",
+                    income: 180000,
+                    crops: ["Rice", "Wheat"],
+                    hasAadhaar: true,
+                    hasBankAccount: true,
+                    isFPOMember: false,
+                    hasIrrigation: true
+                }
+            };
+
+            const profile = profiles[profileNumber];
+            if (profile) {
+                document.getElementById('farmerName').value = profile.name;
+                document.getElementById('age').value = profile.age;
+                document.getElementById('state').value = profile.state;
+                document.getElementById('landholding').value = profile.landholding;
+                document.getElementById('category').value = profile.category;
+                document.getElementById('income').value = profile.income;
+                
+                // Set crops
+                const cropsSelect = document.getElementById('crops');
+                Array.from(cropsSelect.options).forEach(option => {
+                    option.selected = profile.crops.includes(option.value);
+                });
+                
+                document.getElementById('hasAadhaar').checked = profile.hasAadhaar;
+                document.getElementById('hasBankAccount').checked = profile.hasBankAccount;
+                document.getElementById('isFPOMember').checked = profile.isFPOMember;
+                document.getElementById('hasIrrigation').checked = profile.hasIrrigation;
+
+                // Auto-submit
+                form.dispatchEvent(new Event('submit'));
+            }
+        }
+    </script>
+</body>
+</html>
+
